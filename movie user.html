@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StreamFlix - Watch Movies & Web Series</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { font-family: 'Poppins', sans-serif; box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --deep-red: #E50914;
+            --deep-red-dark: #B20710;
+            --deep-red-glow: rgba(229, 9, 20, 0.4);
+            --deep-black: #000000;
+            --dark-gray: #0A0A0A;
+            --medium-gray: #141414;
+            --light-gray: #1F1F1F;
+            --card-gray: #181818;
+            --text-primary: #FFFFFF;
+            --text-secondary: #B3B3B3;
+            --text-muted: #6D6D6D;
+        }
+        
+        html, body { 
+            background: var(--deep-black); 
+            color: var(--text-primary); 
+            min-height: 100vh; 
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        ::-webkit-scrollbar { width: 0; height: 0; }
+        
+        /* Auth Screen */
+        .auth-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, var(--deep-black) 0%, #1a0a0a 50%, var(--deep-black) 100%);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-screen.hidden { display: none; }
+        
+        .auth-container {
+            width: 100%;
+            max-width: 380px;
+            background: linear-gradient(145deg, rgba(20,20,20,0.95) 0%, rgba(10,10,10,0.98) 100%);
+            border: 1px solid rgba(229,9,20,0.3);
+            border-radius: 24px;
+            padding: 40px 28px;
+            box-shadow: 0 25px 80px rgba(229,9,20,0.2), 0 0 100px rgba(0,0,0,0.8);
+            backdrop-filter: blur(20px);
+        }
+        
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-logo .logo-icon {
+            font-size: 70px;
+            font-weight: 900;
+            color: var(--deep-red);
+            text-shadow: 0 0 40px var(--deep-red-glow), 0 0 80px var(--deep-red-glow);
+            letter-spacing: -4px;
+        }
+        .auth-logo h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #fff 0%, #ccc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .auth-logo p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: var(--medium-gray);
+            border-radius: 12px;
+            padding: 4px;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            color: white;
+            box-shadow: 0 4px 15px var(--deep-red-glow);
+        }
+        
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        
+        .auth-form .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+        .auth-form .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .auth-form .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            padding-left: 48px;
+            background: var(--medium-gray);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .auth-form .form-group input:focus {
+            outline: none;
+            border-color: var(--deep-red);
+            box-shadow: 0 0 20px var(--deep-red-glow);
+        }
+        .auth-form .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+        .auth-form .form-group .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 42px;
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+        .auth-form .form-group .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 42px;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .auth-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--deep-red) 0%, var(--deep-red-dark) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px var(--deep-red-glow);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+        .auth-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px var(--deep-red-glow);
+        }
+        .auth-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .auth-error {
+            background: rgba(229,9,20,0.15);
+            border: 1px solid rgba(229,9,20,0.4);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: #ff6b6b;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+        .auth-error.show { display: flex; }
+        
+        .auth-footer {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .auth-footer p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .auth-footer .guest-link {
+            color: var(--deep-red);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .auth-footer .guest-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed; inset: 0; background: var(--deep-black);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 9999; transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        
+        .netflix-logo {
+            font-size: 100px; font-weight: 900; color: var(--deep-red);
+            text-shadow: 0 0 60px var(--deep-red-glow), 0 0 120px var(--deep-red-glow);
+            animation: logoPulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .loading-text {
+            margin-top: 20px; font-size: 14px; color: var(--text-secondary);
+            letter-spacing: 3px; text-transform: uppercase;
+        }
+        
+        .loading-bar {
+            margin-top: 30px; width: 200px; height: 3px;
+            background: var(--light-gray); border-radius: 3px; overflow: hidden;
+            position: relative;
+        }
+        .loading-bar::after {
+            content: ''; position: absolute; height: 100%; width: 40%;
+            background: linear-gradient(90deg, transparent, var(--deep-red), transparent);
+            animation: loadingMove 1s ease-in-out infinite;
+        }
+        @keyframes loadingMove { 0% { left: -40%; } 100% { left: 100%; } }
+        
+        /* Main App */
+        .main-app { display: none; }
+        .main-app.active { display: block; }
+        
+        /* Header */
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; height: 60px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.8) 50%, transparent 100%);
+            z-index: 100; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; transition: background 0.3s ease;
+        }
+        .header.scrolled { background: rgba(0,0,0,0.98); }
+        
+        .logo-n {
+            font-size: 40px; font-weight: 900; color: var(--deep-red);
+            text-shadow: 0 0 30px var(--deep-red-glow);
+            letter-spacing: -3px;
+        }
+        
+        /* Search */
+        .search-container {
+            position: relative; flex: 1; max-width: 200px; margin: 0 12px;
+        }
+        .search-input {
+            width: 100%; padding: 10px 14px 10px 38px; border-radius: 25px;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
+            color: white; font-size: 13px; transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            background: rgba(255,255,255,0.15); border-color: var(--deep-red);
+            outline: none; box-shadow: 0 0 20px var(--deep-red-glow);
+        }
+        .search-input::placeholder { color: var(--text-muted); }
+        .search-icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--text-secondary); font-size: 14px;
+        }
+        
+        /* Profile Button */
+        .profile-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid transparent; transition: all 0.3s ease;
+            cursor: pointer; font-weight: 700; font-size: 14px;
+        }
+        .profile-btn:hover { border-color: var(--deep-red); transform: scale(1.1); }
+        
+        /* Hero Slider */
+        .hero-slider {
+            position: relative; width: 100%; height: 65vh; min-height: 450px;
+            overflow: hidden;
+        }
+        .hero-slide {
+            position: absolute; inset: 0; opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .hero-slide.active { opacity: 1; }
+        .hero-slide img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .hero-gradient {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--deep-black) 0%, rgba(0,0,0,0.3) 40%, transparent 60%),
+                        linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 25%),
+                        linear-gradient(to right, rgba(0,0,0,0.4) 0%, transparent 30%);
+        }
+        .hero-content {
+            position: absolute; bottom: 90px; left: 0; right: 0;
+            padding: 0 20px; text-align: center; z-index: 10;
+        }
+        .hero-logo {
+            max-width: 240px; max-height: 90px; margin: 0 auto 14px;
+            filter: drop-shadow(0 4px 30px rgba(0,0,0,0.9));
+        }
+        .hero-title {
+            font-size: 28px; font-weight: 800; margin-bottom: 10px;
+            text-shadow: 0 4px 30px rgba(0,0,0,0.9);
+            line-height: 1.1;
+        }
+        .hero-meta {
+            display: flex; align-items: center; justify-content: center;
+            gap: 10px; font-size: 12px; color: var(--text-secondary);
+            flex-wrap: wrap; margin-bottom: 6px;
+        }
+        .hero-meta span { display: flex; align-items: center; gap: 5px; }
+        .rating-badge {
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            padding: 3px 10px; border-radius: 5px;
+            font-weight: 600; color: white; font-size: 11px;
+            box-shadow: 0 2px 10px var(--deep-red-glow);
+        }
+        .hero-type {
+            background: rgba(255,255,255,0.15); padding: 3px 10px;
+            border-radius: 5px; font-size: 10px; backdrop-filter: blur(10px);
+        }
+        .hero-buttons {
+            display: flex; justify-content: center; gap: 12px; margin-top: 18px;
+        }
+        .btn-play {
+            background: white; color: black; padding: 12px 26px; border-radius: 8px;
+            font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px;
+            border: none; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255,255,255,0.2);
+        }
+        .btn-play:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(255,255,255,0.3); }
+        .btn-play i { font-size: 16px; }
+        .btn-info {
+            background: rgba(255,255,255,0.2); color: white; padding: 12px 26px;
+            border-radius: 8px; font-weight: 600; font-size: 14px;
+            display: flex; align-items: center; gap: 8px;
+            border: 1px solid rgba(255,255,255,0.3); cursor: pointer;
+            backdrop-filter: blur(20px); transition: all 0.3s ease;
+        }
+        .btn-info:hover { background: rgba(255,255,255,0.3); transform: scale(1.05); }
+        
+        .slider-dots {
+            position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 10px; z-index: 10;
+        }
+        .slider-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: rgba(255,255,255,0.4); cursor: pointer;
+            transition: all 0.4s ease;
+        }
+        .slider-dot.active {
+            width: 28px; border-radius: 4px;
+            background: linear-gradient(90deg, var(--deep-red), var(--deep-red-dark));
+            box-shadow: 0 0 15px var(--deep-red-glow);
+        }
+        
+        /* Category Section */
+        .category-section {
+            padding: 20px 0; margin-top: -40px; position: relative; z-index: 20;
+        }
+        .category-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 16px; margin-bottom: 12px;
+        }
+        .category-title {
+            font-size: 16px; font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .category-title::before {
+            content: ''; width: 4px; height: 20px;
+            background: linear-gradient(to bottom, var(--deep-red), var(--deep-red-dark));
+            border-radius: 2px;
+        }
+        .view-all {
+            color: var(--deep-red); font-size: 12px; font-weight: 600;
+            display: flex; align-items: center; gap: 5px;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .view-all:hover { gap: 8px; }
+        
+        /* Poster Grid */
+        .poster-scroll {
+            display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 14px;
+            scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+        }
+        .poster-scroll::-webkit-scrollbar { display: none; }
+        
+        .poster-card {
+            flex: 0 0 calc(33.333% - 8px); min-width: 105px; max-width: 125px;
+            aspect-ratio: 2/3; border-radius: 10px; overflow: hidden;
+            position: relative; cursor: pointer; scroll-snap-align: start;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            background: var(--card-gray);
+        }
+        .poster-card:hover {
+            transform: scale(1.08) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(229,9,20,0.4);
+            z-index: 10;
+        }
+        .poster-card img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .poster-card:hover img { transform: scale(1.1); }
+        .poster-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.3) 40%, transparent 70%);
+        }
+        .poster-info {
+            position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 8px;
+        }
+        .poster-title {
+            font-size: 10px; font-weight: 600; line-height: 1.3;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .poster-year {
+            position: absolute; top: 6px; right: 6px;
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            padding: 2px 7px; border-radius: 4px;
+            font-size: 8px; font-weight: 700;
+            box-shadow: 0 2px 10px var(--deep-red-glow);
+        }
+        .poster-rating {
+            font-size: 8px; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 3px; margin-top: 4px;
+        }
+        .poster-rating i { color: #FFD700; font-size: 7px; }
+        
+        /* 3 Column Grid */
+        .poster-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 10px; padding: 0 16px;
+        }
+        .poster-grid .poster-card {
+            flex: none; min-width: auto; max-width: none; width: 100%;
+        }
+        
+        /* Category Pills */
+        .category-pills {
+            display: flex; gap: 8px; overflow-x: auto; padding: 16px 16px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .category-pills::-webkit-scrollbar { display: none; }
+        .category-pill {
+            flex-shrink: 0; padding: 9px 20px; border-radius: 25px;
+            background: linear-gradient(135deg, var(--light-gray) 0%, var(--medium-gray) 100%);
+            border: 1px solid rgba(255,255,255,0.08); font-size: 12px; font-weight: 500;
+            cursor: pointer; transition: all 0.3s ease; white-space: nowrap;
+        }
+        .category-pill.active, .category-pill:hover {
+            background: linear-gradient(135deg, var(--deep-red) 0%, var(--deep-red-dark) 100%);
+            border-color: var(--deep-red); box-shadow: 0 4px 25px var(--deep-red-glow);
+            transform: translateY(-2px);
+        }
+        
+        /* Details Page */
+        .details-page {
+            position: fixed; inset: 0; background: var(--deep-black);
+            z-index: 200; transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto; overflow-x: hidden;
+        }
+        .details-page.active { transform: translateX(0); }
+        
+        /* Details Header - Like Home Slider */
+        .details-header {
+            position: relative; width: 100%; height: 50vh; min-height: 350px;
+            overflow: hidden;
+        }
+        .details-header img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .details-header-gradient {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, var(--deep-black) 0%, rgba(0,0,0,0.2) 40%, transparent 60%),
+                        linear-gradient(to bottom, rgba(0,0,0,0.5) 0%, transparent 25%);
+        }
+        .details-header-content {
+            position: absolute; bottom: 25px; left: 0; right: 0;
+            padding: 0 20px; text-align: center;
+        }
+        .details-header-logo {
+            max-width: 180px; max-height: 70px; margin: 0 auto 10px;
+            filter: drop-shadow(0 4px 20px rgba(0,0,0,0.9));
+        }
+        .details-header-title {
+            font-size: 24px; font-weight: 800; margin-bottom: 8px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.9);
+        }
+        .details-header-meta {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; font-size: 11px; color: var(--text-secondary); flex-wrap: wrap;
+        }
+        
+        .back-btn {
+            position: fixed; right: 16px; top: 50%; transform: translateY(-50%);
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(20px);
+            border: 2px solid rgba(255,255,255,0.2); color: white;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 210; cursor: pointer; transition: all 0.3s ease;
+            font-size: 18px;
+        }
+        .back-btn:hover {
+            background: var(--deep-red); border-color: var(--deep-red);
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .details-content {
+            position: relative; padding: 16px 16px 100px; z-index: 10;
+        }
+        
+        .details-buttons {
+            display: flex; gap: 10px; margin-bottom: 20px;
+        }
+        .btn-primary {
+            flex: 1; padding: 13px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--deep-red) 0%, var(--deep-red-dark) 100%);
+            color: white; font-weight: 700; font-size: 14px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            border: none; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 6px 25px var(--deep-red-glow);
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 35px var(--deep-red-glow); }
+        .btn-secondary {
+            flex: 1; padding: 13px; border-radius: 10px;
+            background: rgba(255,255,255,0.1); backdrop-filter: blur(20px);
+            color: white; font-weight: 600; font-size: 14px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            border: 1px solid rgba(255,255,255,0.2); cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+        
+        /* Storyline */
+        .storyline-box {
+            background: linear-gradient(135deg, rgba(24,24,24,0.9) 0%, rgba(20,20,20,0.95) 100%);
+            border: 1px solid rgba(229,9,20,0.2); border-radius: 14px;
+            padding: 18px; margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .storyline-title {
+            font-size: 15px; font-weight: 700; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .storyline-title i { color: var(--deep-red); font-size: 16px; }
+        .storyline-text {
+            font-size: 13px; line-height: 1.7; color: var(--text-secondary);
+        }
+        
+        /* Cast */
+        .cast-section { margin-bottom: 20px; }
+        .section-title {
+            font-size: 15px; font-weight: 700; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .section-title::before {
+            content: ''; width: 4px; height: 16px;
+            background: linear-gradient(to bottom, var(--deep-red), var(--deep-red-dark));
+            border-radius: 2px;
+        }
+        .cast-scroll {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .cast-scroll::-webkit-scrollbar { display: none; }
+        .cast-card {
+            flex-shrink: 0; width: 80px; text-align: center; cursor: pointer;
+        }
+        .cast-photo {
+            width: 70px; height: 70px; border-radius: 12px; object-fit: cover;
+            border: 3px solid transparent; transition: all 0.3s ease;
+            margin: 0 auto 8px;
+        }
+        .cast-card:hover .cast-photo {
+            border-color: var(--deep-red); transform: scale(1.08);
+            box-shadow: 0 8px 25px var(--deep-red-glow);
+        }
+        .cast-name {
+            font-size: 10px; font-weight: 600; line-height: 1.3;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .cast-character {
+            font-size: 9px; color: var(--text-muted); margin-top: 2px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        
+        /* Similar Content */
+        .similar-section { margin-bottom: 20px; }
+        .similar-scroll {
+            display: flex; gap: 10px; overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .similar-scroll::-webkit-scrollbar { display: none; }
+        .similar-card {
+            flex-shrink: 0; width: 120px; cursor: pointer;
+        }
+        .similar-poster {
+            width: 100%; aspect-ratio: 2/3; border-radius: 10px;
+            object-fit: cover; margin-bottom: 6px;
+            transition: all 0.3s ease;
+        }
+        .similar-card:hover .similar-poster {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .similar-title {
+            font-size: 11px; font-weight: 500;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        
+        /* Comments */
+        .comments-section {
+            background: linear-gradient(135deg, var(--card-gray), var(--medium-gray));
+            border-radius: 16px; padding: 18px;
+            margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .comment-input-container {
+            display: flex; gap: 10px; margin-bottom: 18px;
+        }
+        .comment-input {
+            flex: 1; padding: 12px 16px; border-radius: 25px;
+            background: var(--medium-gray); border: 1px solid rgba(255,255,255,0.1);
+            color: white; font-size: 13px; transition: all 0.3s ease;
+        }
+        .comment-input:focus {
+            outline: none; border-color: var(--deep-red);
+            box-shadow: 0 0 20px var(--deep-red-glow);
+        }
+        .comment-input::placeholder { color: var(--text-muted); }
+        .comment-submit {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            border: none; color: white; cursor: pointer;
+            transition: all 0.3s ease; font-size: 16px;
+            box-shadow: 0 4px 15px var(--deep-red-glow);
+        }
+        .comment-submit:hover { transform: scale(1.1) rotate(15deg); }
+        
+        .comments-list { display: flex; flex-direction: column; gap: 14px; }
+        .comment-item {
+            display: flex; gap: 10px; padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .comment-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .comment-avatar {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; flex-shrink: 0; font-size: 14px;
+        }
+        .comment-content { flex: 1; }
+        .comment-user { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+        .comment-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+        .comment-time { font-size: 10px; color: var(--text-muted); margin-top: 5px; }
+        
+        /* Custom HTML5 Video Player */
+        .video-player-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .video-player-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .video-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%);
+            padding: 40px 15px 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .video-player-container:hover .video-controls,
+        .video-player-container.show-controls .video-controls {
+            opacity: 1;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--deep-red);
+            border-radius: 2px;
+            width: 0%;
+            position: relative;
+        }
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: var(--deep-red);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--deep-red-glow);
+        }
+        .control-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .control-left, .control-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 5px;
+        }
+        .control-btn:hover {
+            color: var(--deep-red);
+            transform: scale(1.2);
+        }
+        .time-display {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .video-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.8);
+        }
+        .video-loading.hidden { display: none; }
+        
+        /* Floating Player */
+        .floating-player {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.98);
+            z-index: 300; display: none; flex-direction: column;
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        .floating-player.active { display: flex; }
+        
+        .player-container {
+            width: 100%; max-width: 100%;
+            background: var(--deep-black); border-radius: 14px; overflow: hidden;
+            position: relative; box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+            border: 1px solid rgba(229,9,20,0.3);
+        }
+        .player-container iframe {
+            width: 100%; aspect-ratio: 16/9; border: none; background: #000;
+        }
+        .player-close {
+            position: absolute; top: 16px; right: 16px;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            border: none; color: white; font-size: 18px;
+            cursor: pointer; transition: all 0.3s ease;
+            z-index: 310; box-shadow: 0 4px 20px var(--deep-red-glow);
+        }
+        .player-close:hover { transform: rotate(90deg) scale(1.1); }
+        
+        .player-info {
+            margin-top: 18px; text-align: center;
+        }
+        .player-title { font-size: 16px; font-weight: 700; }
+        .player-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        
+        /* Episode list in player */
+        .player-episodes {
+            width: 100%; max-height: 140px; overflow-y: auto; margin-top: 14px;
+            background: var(--medium-gray); border-radius: 12px; padding: 10px;
+        }
+        .player-episode-item {
+            padding: 10px 12px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            transition: all 0.2s ease; margin-bottom: 5px;
+        }
+        .player-episode-item:hover, .player-episode-item.active {
+            background: var(--deep-red);
+        }
+        .player-episode-item span { font-size: 12px; }
+        
+        /* Episode Selector Modal */
+        .episode-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 250; display: none; flex-direction: column;
+            transform: translateY(100%); transition: transform 0.4s ease;
+        }
+        .episode-modal.active { display: flex; transform: translateY(0); }
+        
+        .episode-modal-header {
+            padding: 18px; border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(to bottom, var(--medium-gray), transparent);
+        }
+        .episode-modal-header h3 { font-size: 16px; font-weight: 700; }
+        .episode-modal-close {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            font-size: 18px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .episode-modal-close:hover { background: var(--deep-red); }
+        .episode-modal-content {
+            flex: 1; overflow-y: auto; padding: 16px;
+        }
+        
+        .season-tabs {
+            display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .season-tabs::-webkit-scrollbar { display: none; }
+        .season-tab {
+            flex-shrink: 0; padding: 9px 20px; border-radius: 25px;
+            background: var(--light-gray); font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: all 0.3s ease; white-space: nowrap;
+            border: 1px solid transparent;
+        }
+        .season-tab.active {
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            box-shadow: 0 4px 20px var(--deep-red-glow);
+        }
+        
+        .episodes-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        }
+        .episode-btn {
+            aspect-ratio: 1; border-radius: 10px;
+            background: var(--light-gray); border: 1px solid rgba(255,255,255,0.1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .episode-btn:hover {
+            background: var(--deep-red); border-color: var(--deep-red);
+            transform: scale(1.05);
+        }
+        .episode-btn .ep-num { font-size: 16px; font-weight: 700; }
+        .episode-btn .ep-label { font-size: 9px; color: var(--text-secondary); }
+        
+        /* Cast Modal */
+        .cast-modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 260; display: none; align-items: center; justify-content: center;
+            padding: 16px;
+        }
+        .cast-modal.active { display: flex; }
+        .cast-modal-content {
+            background: linear-gradient(135deg, var(--card-gray), var(--medium-gray));
+            border-radius: 20px; padding: 28px;
+            text-align: center; max-width: 260px; width: 100%;
+            border: 1px solid rgba(229,9,20,0.2);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.8);
+        }
+        .cast-modal-photo {
+            width: 140px; height: 140px; border-radius: 18px; object-fit: cover;
+            margin: 0 auto 18px; border: 4px solid var(--deep-red);
+            box-shadow: 0 10px 40px var(--deep-red-glow);
+        }
+        .cast-modal-name { font-size: 20px; font-weight: 700; margin-bottom: 5px; }
+        .cast-modal-character { font-size: 13px; color: var(--text-secondary); }
+        .cast-modal-close {
+            position: absolute; top: 20px; right: 20px;
+            width: 42px; height: 42px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            font-size: 18px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .cast-modal-close:hover { background: var(--deep-red); }
+        
+        /* Navigation */
+        .nav-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 65px;
+            background: linear-gradient(to top, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.95) 50%, rgba(0,0,0,0.9) 100%);
+            border-top: 1px solid rgba(229,9,20,0.15);
+            display: flex; align-items: center; justify-content: space-around;
+            padding: 0 10px; z-index: 150;
+            backdrop-filter: blur(20px);
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+            padding: 8px 16px; cursor: pointer; transition: all 0.3s ease;
+            color: var(--text-muted); position: relative;
+        }
+        .nav-item.active { color: var(--deep-red); }
+        .nav-item.active::before {
+            content: ''; position: absolute; top: -1px; left: 50%; transform: translateX(-50%);
+            width: 28px; height: 3px; border-radius: 0 0 3px 3px;
+            background: linear-gradient(90deg, var(--deep-red), var(--deep-red-dark));
+            box-shadow: 0 2px 10px var(--deep-red-glow);
+        }
+        .nav-item i { font-size: 20px; transition: all 0.3s ease; }
+        .nav-item span { font-size: 9px; font-weight: 500; }
+        .nav-item.active i {
+            filter: drop-shadow(0 0 10px var(--deep-red-glow));
+            transform: scale(1.1);
+        }
+        
+        /* Profile Page */
+        .profile-page {
+            position: fixed; inset: 0; background: var(--deep-black);
+            z-index: 200; transform: translateY(100%);
+            transition: transform 0.4s ease; overflow-y: auto;
+            padding: 70px 16px 90px;
+        }
+        .profile-page.active { transform: translateY(0); }
+        
+        .profile-header {
+            text-align: center; margin-bottom: 28px;
+        }
+        .profile-avatar {
+            width: 100px; height: 100px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark));
+            margin: 0 auto 18px; display: flex; align-items: center;
+            justify-content: center; font-size: 42px; font-weight: 800;
+            box-shadow: 0 10px 40px var(--deep-red-glow);
+            border: 4px solid rgba(255,255,255,0.1);
+        }
+        .profile-name { font-size: 24px; font-weight: 700; margin-bottom: 5px; }
+        .profile-email { font-size: 13px; color: var(--text-secondary); }
+        
+        .profile-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+            margin-bottom: 28px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, var(--card-gray), var(--medium-gray));
+            border-radius: 14px; padding: 16px 8px;
+            text-align: center; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .stat-value {
+            font-size: 26px; font-weight: 800;
+            background: linear-gradient(135deg, var(--deep-red), #ff6b6b);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-label { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .profile-menu { display: flex; flex-direction: column; gap: 8px; }
+        .profile-menu-item {
+            display: flex; align-items: center; gap: 14px; padding: 16px;
+            background: linear-gradient(135deg, var(--card-gray), var(--medium-gray));
+            border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        .profile-menu-item:hover {
+            background: linear-gradient(135deg, var(--light-gray), var(--card-gray));
+            border-color: var(--deep-red); transform: translateX(5px);
+        }
+        .profile-menu-item i {
+            width: 24px; color: var(--deep-red); font-size: 18px;
+        }
+        .profile-menu-item span { flex: 1; font-size: 13px; font-weight: 500; }
+        .profile-menu-item .fa-chevron-right { color: var(--text-muted); font-size: 12px; }
+        
+        .logout-menu-item {
+            background: rgba(229,9,20,0.15);
+            border-color: rgba(229,9,20,0.3);
+        }
+        .logout-menu-item:hover {
+            background: var(--deep-red);
+        }
+        .logout-menu-item i { color: white; }
+        
+        /* Search Page */
+        .search-page {
+            position: fixed; inset: 0; background: var(--deep-black);
+            z-index: 200; transform: translateY(-100%);
+            transition: transform 0.4s ease; overflow-y: auto;
+            padding: 20px 16px 90px;
+        }
+        .search-page.active { transform: translateY(0); }
+        
+        .search-page-header {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+        }
+        .search-back-btn {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            font-size: 16px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .search-back-btn:hover { background: var(--deep-red); }
+        .search-page-input {
+            flex: 1; padding: 13px 18px; border-radius: 12px;
+            background: var(--card-gray); border: 1px solid rgba(255,255,255,0.1);
+            color: white; font-size: 15px;
+        }
+        .search-page-input:focus {
+            outline: none; border-color: var(--deep-red);
+            box-shadow: 0 0 20px var(--deep-red-glow);
+        }
+        .search-page-input::placeholder { color: var(--text-muted); }
+        
+        .search-results-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        }
+        
+        /* Content Pages */
+        .content-page {
+            position: fixed; inset: 0; background: var(--deep-black);
+            z-index: 190; transform: translateX(100%);
+            transition: transform 0.4s ease; overflow-y: auto;
+            padding: 65px 0 90px;
+        }
+        .content-page.active { transform: translateX(0); }
+        
+        .content-page-header {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 16px 18px;
+        }
+        .content-back-btn {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: rgba(255,255,255,0.1); border: none; color: white;
+            font-size: 14px; cursor: pointer; transition: all 0.3s ease;
+        }
+        .content-back-btn:hover { background: var(--deep-red); }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .skeleton {
+            background: linear-gradient(90deg, var(--card-gray) 25%, var(--light-gray) 50%, var(--card-gray) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 10px;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%);
+            padding: 12px 24px; border-radius: 30px; z-index: 400;
+            font-size: 13px; font-weight: 500; animation: fadeInUp 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+        .toast.success { background: linear-gradient(135deg, #00C853, #00E676); color: black; }
+        .toast.error { background: linear-gradient(135deg, var(--deep-red), var(--deep-red-dark)); }
+        .toast.info { background: linear-gradient(135deg, #2196F3, #42A5F5); }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center; padding: 50px 20px;
+        }
+        .empty-state i {
+            font-size: 60px; color: var(--text-muted); margin-bottom: 18px;
+            opacity: 0.5;
+        }
+        .empty-state h3 { font-size: 18px; margin-bottom: 8px; }
+        .empty-state p { font-size: 13px; color: var(--text-secondary); }
+        
+        /* Hidden */
+        .hidden { display: none !important; }
+        
+        /* Loader */
+        .loader {
+            width: 40px; height: 40px;
+            border: 4px solid var(--medium-gray);
+            border-top-color: var(--deep-red);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <div class="logo-icon">N</div>
+                <h1>StreamFlix</h1>
+                <p>Unlimited Movies & Series</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</div>
+            </div>
+            
+            <div class="auth-error" id="authError">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="authErrorText">Error message</span>
+            </div>
+            
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required>
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" required>
+                    <i class="fas fa-lock input-icon"></i>
+                    <i class="fas fa-eye toggle-password" onclick="togglePassword('loginPassword', this)"></i>
+                </div>
+                
+                <button type="submit" class="auth-btn" id="loginBtn">
+                    <span>Sign In</span>
+                </button>
+            </form>
+            
+            <!-- Signup Form -->
+            <form class="auth-form" id="signupForm" onsubmit="handleSignup(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="Enter your name" required>
+                    <i class="fas fa-user input-icon"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signupEmail" placeholder="Enter your email" required>
+                    <i class="fas fa-envelope input-icon"></i>
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create password (min 6 chars)" required minlength="6">
+                    <i class="fas fa-lock input-icon"></i>
+                    <i class="fas fa-eye toggle-password" onclick="togglePassword('signupPassword', this)"></i>
+                </div>
+                
+                <button type="submit" class="auth-btn" id="signupBtn">
+                    <span>Create Account</span>
+                </button>
+            </form>
+            
+            <div class="auth-footer">
+                <p>Or continue as <span class="guest-link" onclick="continueAsGuest()">Guest</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen hidden" id="loadingScreen">
+        <div class="netflix-logo">N</div>
+        <p class="loading-text">StreamFlix</p>
+        <div class="loading-bar"></div>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-app" id="mainApp">
+        <!-- Header -->
+        <header class="header" id="header">
+            <div class="logo-n">N</div>
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" class="search-input" placeholder="Search..." id="searchInput" readonly onclick="openSearchPage()">
+            </div>
+            <button class="profile-btn" onclick="openProfile()" id="profileBtnMain">
+                <span id="profileInitial">G</span>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main id="mainContent">
+            <!-- Hero Slider -->
+            <div class="hero-slider" id="heroSlider">
+                <div class="hero-slide active" id="heroSlide0">
+                    <div class="skeleton" style="width:100%;height:100%;border-radius:0;"></div>
+                </div>
+                <div class="hero-gradient"></div>
+                <div class="hero-content" id="heroContent">
+                    <h1 class="hero-title" id="heroTitle">Loading...</h1>
+                    <div class="hero-meta" id="heroMeta"></div>
+                    <div class="hero-buttons">
+                        <button class="btn-play" id="heroPlayBtn" onclick="playHeroContent()">
+                            <i class="fas fa-play"></i> Play
+                        </button>
+                        <button class="btn-info" id="heroInfoBtn" onclick="openHeroDetails()">
+                            <i class="fas fa-info-circle"></i> Info
+                        </button>
+                    </div>
+                </div>
+                <div class="slider-dots" id="sliderDots"></div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="category-pills" id="categoryPills">
+                <div class="category-pill active" data-category="all">All</div>
+            </div>
+
+            <!-- Content Sections -->
+            <div id="contentSections"></div>
+        </main>
+
+        <!-- Web Series Page -->
+        <div class="content-page" id="webseriesPage">
+            <div class="content-page-header">
+                <button class="content-back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2 class="category-title">Web Series</h2>
+            </div>
+            <div class="poster-grid" id="allWebseriesGrid"></div>
+        </div>
+
+        <!-- Movies Page -->
+        <div class="content-page" id="moviesPage">
+            <div class="content-page-header">
+                <button class="content-back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h2 class="category-title">Movies</h2>
+            </div>
+            <div class="poster-grid" id="allMoviesGrid"></div>
+        </div>
+
+        <!-- Search Page -->
+        <div class="search-page" id="searchPage">
+            <div class="search-page-header">
+                <button class="search-back-btn" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <input type="text" class="search-page-input" placeholder="Search movies & series..." id="searchPageInput" oninput="performSearch(this.value)">
+            </div>
+            <div class="search-results-grid" id="searchResults">
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <i class="fas fa-search"></i>
+                    <h3>Search Content</h3>
+                    <p>Find your favorite movies and series</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Page -->
+        <div class="profile-page" id="profilePage">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profileAvatar">G</div>
+                <h2 class="profile-name" id="profileName">Guest User</h2>
+                <p class="profile-email" id="profileEmail">guest@streamflix.com</p>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="profileSeries">0</div>
+                    <div class="stat-label">Series</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="profileMovies">0</div>
+                    <div class="stat-label">Movies</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="profileWatchlist">0</div>
+                    <div class="stat-label">Watchlist</div>
+                </div>
+            </div>
+            <div class="profile-menu">
+                <div class="profile-menu-item">
+                    <i class="fas fa-history"></i>
+                    <span>Watch History</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="profile-menu-item">
+                    <i class="fas fa-bookmark"></i>
+                    <span>My Watchlist</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="profile-menu-item">
+                    <i class="fas fa-download"></i>
+                    <span>Downloads</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="profile-menu-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="profile-menu-item" onclick="window.location.href='admin.html'">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Admin Panel</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+                <div class="profile-menu-item logout-menu-item" id="logoutBtn" onclick="handleLogout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Page -->
+        <div class="details-page" id="detailsPage">
+            <div class="details-header" id="detailsHeader">
+                <img src="" alt="" id="detailsHeaderImg">
+                <div class="details-header-gradient"></div>
+                <div class="details-header-content" id="detailsHeaderContent"></div>
+            </div>
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="details-content" id="detailsContent"></div>
+        </div>
+
+        <!-- Floating Player with HTML5 Video -->
+        <div class="floating-player" id="floatingPlayer">
+            <button class="player-close" onclick="closePlayer()">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="player-container" id="playerContainer"></div>
+            <div class="player-info">
+                <p class="player-title" id="playerTitle"></p>
+                <p class="player-subtitle" id="playerSubtitle"></p>
+            </div>
+            <div class="player-episodes hidden" id="playerEpisodes"></div>
+        </div>
+
+        <!-- Episode Modal -->
+        <div class="episode-modal" id="episodeModal">
+            <div class="episode-modal-header">
+                <h3 id="episodeModalTitle">Select Episode</h3>
+                <button class="episode-modal-close" onclick="closeEpisodeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="episode-modal-content" id="episodeModalContent"></div>
+        </div>
+
+        <!-- Cast Modal -->
+        <div class="cast-modal" id="castModal" onclick="closeCastModal()">
+            <button class="cast-modal-close" onclick="closeCastModal()"><i class="fas fa-times"></i></button>
+            <div class="cast-modal-content" onclick="event.stopPropagation()">
+                <img src="" class="cast-modal-photo" id="castModalPhoto">
+                <h3 class="cast-modal-name" id="castModalName"></h3>
+                <p class="cast-modal-character" id="castModalCharacter"></p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-bar" id="navBar">
+            <div class="nav-item active" onclick="navigateTo('home')" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('webseries')" data-page="webseries">
+                <i class="fas fa-film"></i>
+                <span>Series</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('movies')" data-page="movies">
+                <i class="fas fa-video"></i>
+                <span>Movies</span>
+            </div>
+            <div class="nav-item" onclick="navigateTo('profile')" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+  apiKey: "AIzaSyBizDjPSU8mGl9Jkg2N5r8gSifRN-KzSXs",
+  authDomain: "new-movies-9f385.firebaseapp.com",
+  databaseURL: "https://new-movies-9f385-default-rtdb.firebaseio.com",
+  projectId: "new-movies-9f385",
+  storageBucket: "new-movies-9f385.firebasestorage.app",
+  messagingSenderId: "827989467216",
+  appId: "1:827989467216:web:82c3950821567a29747155",
+  measurementId: "G-LP70T0VW4R"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // State
+        let allWebseries = [];
+        let allMovies = [];
+        let allCategories = [];
+        let currentSlide = 0;
+        let sliderInterval;
+        let currentContent = null;
+        let currentContentType = null;
+        let currentUser = null;
+        
+        // Navigation History Stack
+        let navigationStack = ['home'];
+        let isNavigating = false;
+        let lastBackPress = 0;
+
+        // ==================== AUTH FUNCTIONS ====================
+        
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:first-child').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:last-child').classList.add('active');
+                document.getElementById('signupForm').classList.add('active');
+            }
+            
+            hideAuthError();
+        }
+        
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+        
+        function showAuthError(message) {
+            document.getElementById('authErrorText').textContent = message;
+            document.getElementById('authError').classList.add('show');
+        }
+        
+        function hideAuthError() {
+            document.getElementById('authError').classList.remove('show');
+        }
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            // Check user in Firebase
+            const emailKey = email.replace(/\./g, ',');
+            
+            db.ref(`registered_users/${emailKey}`).once('value', (snapshot) => {
+                const userData = snapshot.val();
+                
+                if (!userData) {
+                    showAuthError('Account not found. Please sign up first.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Sign In</span>';
+                    return;
+                }
+                
+                if (userData.password !== password) {
+                    showAuthError('Incorrect password. Please try again.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Sign In</span>';
+                    return;
+                }
+                
+                // Login successful
+                currentUser = {
+                    id: emailKey,
+                    name: userData.name,
+                    email: email,
+                    isGuest: false
+                };
+                
+                localStorage.setItem('streamflix_user', JSON.stringify(currentUser));
+                
+                // Update user status
+                updateUserStatus(true);
+                
+                showLoadingAndStart();
+                
+            }).catch((error) => {
+                showAuthError('Login failed. Please try again.');
+                btn.disabled = false;
+                btn.innerHTML = '<span>Sign In</span>';
+            });
+        }
+        
+        function handleSignup(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const btn = document.getElementById('signupBtn');
+            
+            if (password.length < 6) {
+                showAuthError('Password must be at least 6 characters.');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            const emailKey = email.replace(/\./g, ',');
+            
+            // Check if user exists
+            db.ref(`registered_users/${emailKey}`).once('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    showAuthError('Email already registered. Please login.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Create Account</span>';
+                    return;
+                }
+                
+                // Create new user
+                db.ref(`registered_users/${emailKey}`).set({
+                    name: name,
+                    email: email,
+                    password: password,
+                    createdAt: Date.now()
+                }).then(() => {
+                    currentUser = {
+                        id: emailKey,
+                        name: name,
+                        email: email,
+                        isGuest: false
+                    };
+                    
+                    localStorage.setItem('streamflix_user', JSON.stringify(currentUser));
+                    
+                    // Update user status
+                    updateUserStatus(true);
+                    
+                    showToast('Account created successfully!', 'success');
+                    showLoadingAndStart();
+                    
+                }).catch((error) => {
+                    showAuthError('Signup failed. Please try again.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Create Account</span>';
+                });
+            });
+        }
+        
+        function continueAsGuest() {
+            const guestId = 'guest_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
+            
+            currentUser = {
+                id: guestId,
+                name: 'Guest User',
+                email: 'guest@streamflix.com',
+                isGuest: true
+            };
+            
+            localStorage.setItem('streamflix_user', JSON.stringify(currentUser));
+            updateUserStatus(true);
+            showLoadingAndStart();
+        }
+        
+        function handleLogout() {
+            if (currentUser && !currentUser.isGuest) {
+                updateUserStatus(false);
+            }
+            
+            localStorage.removeItem('streamflix_user');
+            currentUser = null;
+            
+            document.getElementById('mainApp').classList.remove('active');
+            document.getElementById('authScreen').classList.remove('hidden');
+            
+            // Reset forms
+            document.getElementById('loginForm').reset();
+            document.getElementById('signupForm').reset();
+            hideAuthError();
+            switchAuthTab('login');
+            
+            navigateTo('home');
+            closeProfile();
+            
+            showToast('Logged out successfully', 'info');
+        }
+        
+        function updateUserStatus(online) {
+            if (!currentUser) return;
+            
+            const userRef = db.ref(`users/${currentUser.id}`);
+            userRef.set({
+                id: currentUser.id,
+                name: currentUser.name,
+                email: currentUser.email,
+                online: online,
+                lastSeen: Date.now(),
+                isGuest: currentUser.isGuest
+            });
+            
+            if (online) {
+                userRef.onDisconnect().update({
+                    online: false,
+                    lastSeen: Date.now()
+                });
+            }
+        }
+        
+        function showLoadingAndStart() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('loadingScreen').classList.remove('hidden');
+            
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.add('active');
+                updateUserProfile();
+                loadData();
+                initBackButtonHandler();
+            }, 2000);
+        }
+        
+        function updateUserProfile() {
+            if (!currentUser) return;
+            
+            const initial = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('profileInitial').textContent = initial;
+            document.getElementById('profileAvatar').textContent = initial;
+            document.getElementById('profileName').textContent = currentUser.name;
+            document.getElementById('profileEmail').textContent = currentUser.email;
+            
+            if (currentUser.isGuest) {
+                document.getElementById('logoutBtn').querySelector('span').textContent = 'Sign In / Sign Up';
+            } else {
+                document.getElementById('logoutBtn').querySelector('span').textContent = 'Logout';
+            }
+        }
+        
+        function checkAuth() {
+            const savedUser = localStorage.getItem('streamflix_user');
+            
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateUserStatus(true);
+                showLoadingAndStart();
+            } else {
+                document.getElementById('authScreen').classList.remove('hidden');
+            }
+        }
+
+        // ==================== INIT ====================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            
+            window.addEventListener('scroll', () => {
+                const header = document.getElementById('header');
+                if (header) header.classList.toggle('scrolled', window.scrollY > 50);
+            });
+        });
+
+        // ==================== BACK BUTTON ====================
+        
+        function initBackButtonHandler() {
+            history.pushState({ page: 'home' }, '', '');
+            
+            window.addEventListener('popstate', (event) => {
+                if (isNavigating) return;
+                handleBackPress();
+                history.pushState({ page: getCurrentPage() }, '', '');
+            });
+        }
+
+        function getCurrentPage() {
+            if (document.getElementById('floatingPlayer').classList.contains('active')) return 'player';
+            if (document.getElementById('episodeModal').classList.contains('active')) return 'episodeModal';
+            if (document.getElementById('castModal').classList.contains('active')) return 'castModal';
+            if (document.getElementById('detailsPage').classList.contains('active')) return 'details';
+            if (document.getElementById('searchPage').classList.contains('active')) return 'search';
+            if (document.getElementById('profilePage').classList.contains('active')) return 'profile';
+            if (document.getElementById('webseriesPage').classList.contains('active')) return 'webseries';
+            if (document.getElementById('moviesPage').classList.contains('active')) return 'movies';
+            return 'home';
+        }
+
+        function handleBackPress() {
+            const currentPage = getCurrentPage();
+            
+            if (currentPage === 'player') { closePlayer(); return; }
+            if (currentPage === 'episodeModal') { closeEpisodeModal(); return; }
+            if (currentPage === 'castModal') { closeCastModal(); return; }
+            if (currentPage === 'details') { closeDetails(); return; }
+            if (currentPage === 'search') { closeSearchPage(); return; }
+            if (currentPage === 'profile') { closeProfile(); return; }
+            if (currentPage === 'webseries' || currentPage === 'movies') { closeContentPage(); return; }
+            
+            const now = Date.now();
+            if (now - lastBackPress < 2000) {
+                window.close();
+            } else {
+                lastBackPress = now;
+                showToast('Press back again to exit', 'info');
+            }
+        }
+
+        function goBack() { handleBackPress(); }
+
+        function pushToStack(page) {
+            if (navigationStack[navigationStack.length - 1] !== page) {
+                navigationStack.push(page);
+            }
+        }
+
+        function popFromStack() {
+            if (navigationStack.length > 1) {
+                navigationStack.pop();
+                return navigationStack[navigationStack.length - 1];
+            }
+            return 'home';
+        }
+
+        // ==================== DATA LOADING ====================
+        
+        function loadData() {
+            db.ref('categories').on('value', (snapshot) => {
+                allCategories = [];
+                const data = snapshot.val() || {};
+                Object.values(data).forEach(cat => allCategories.push(cat.name));
+                renderCategoryPills();
+            });
+
+            db.ref('webseries').on('value', (snapshot) => {
+                allWebseries = [];
+                const data = snapshot.val() || {};
+                Object.entries(data).forEach(([id, item]) => allWebseries.push({ id, ...item }));
+                document.getElementById('profileSeries').textContent = allWebseries.length;
+                renderContent();
+            });
+
+            db.ref('movies').on('value', (snapshot) => {
+                allMovies = [];
+                const data = snapshot.val() || {};
+                Object.entries(data).forEach(([id, item]) => allMovies.push({ id, ...item }));
+                document.getElementById('profileMovies').textContent = allMovies.length;
+                renderContent();
+            });
+        }
+
+        function renderCategoryPills() {
+            const container = document.getElementById('categoryPills');
+            container.innerHTML = '<div class="category-pill active" data-category="all" onclick="filterByCategory(\'all\')">All</div>';
+            allCategories.forEach(cat => {
+                container.innerHTML += `<div class="category-pill" data-category="${cat}" onclick="filterByCategory('${cat}')">${cat}</div>`;
+            });
+        }
+
+        function filterByCategory(category) {
+            document.querySelectorAll('.category-pill').forEach(pill => {
+                pill.classList.toggle('active', pill.dataset.category === category);
+            });
+            renderContent(category);
+        }
+
+        function renderContent(filterCategory = 'all') {
+            renderHeroSlider();
+            renderContentSections(filterCategory);
+            renderAllWebseries();
+            renderAllMovies();
+        }
+
+        function renderHeroSlider() {
+            const allContent = [...allWebseries, ...allMovies]
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                .slice(0, 5);
+            
+            if (allContent.length === 0) {
+                document.getElementById('heroTitle').textContent = 'Welcome to StreamFlix';
+                document.getElementById('heroMeta').innerHTML = '<span>Add content from Admin Panel</span>';
+                return;
+            }
+
+            const slider = document.getElementById('heroSlider');
+            const dotsContainer = document.getElementById('sliderDots');
+            
+            const existingSlides = slider.querySelectorAll('.hero-slide');
+            existingSlides.forEach(slide => slide.remove());
+            
+            allContent.forEach((item, index) => {
+                const slide = document.createElement('div');
+                slide.className = `hero-slide ${index === 0 ? 'active' : ''}`;
+                slide.id = `heroSlide${index}`;
+                slide.innerHTML = `<img src="${item.backdrop}" alt="${item.title}" onerror="this.src='https://via.placeholder.com/1920x1080/141414/E50914?text=StreamFlix'">`;
+                slider.insertBefore(slide, slider.querySelector('.hero-gradient'));
+            });
+
+            dotsContainer.innerHTML = allContent.map((_, i) => 
+                `<div class="slider-dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></div>`
+            ).join('');
+
+            updateHeroContent(allContent[0]);
+            
+            clearInterval(sliderInterval);
+            if (allContent.length > 1) {
+                sliderInterval = setInterval(() => {
+                    currentSlide = (currentSlide + 1) % allContent.length;
+                    goToSlide(currentSlide);
+                }, 6000);
+            }
+
+            window.heroContent = allContent;
+        }
+
+        function goToSlide(index) {
+            const slides = document.querySelectorAll('.hero-slide');
+            const dots = document.querySelectorAll('.slider-dot');
+            
+            slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+            
+            currentSlide = index;
+            if (window.heroContent && window.heroContent[index]) {
+                updateHeroContent(window.heroContent[index]);
+            }
+        }
+
+        function updateHeroContent(item) {
+            const logoHtml = item.logo ? 
+                `<img src="${item.logo}" class="hero-logo" alt="${item.title}" onerror="this.style.display='none';document.getElementById('heroTitle').style.display='block';">` : '';
+            
+            document.getElementById('heroContent').innerHTML = `
+                ${logoHtml}
+                <h1 class="hero-title" id="heroTitle" style="${item.logo ? 'display:none;' : ''}">${item.title}</h1>
+                <div class="hero-meta" id="heroMeta">
+                    <span class="rating-badge"><i class="fas fa-star"></i> ${item.rating || 'N/A'}</span>
+                    <span>${item.year || 'N/A'}</span>
+                    <span>${item.language || 'N/A'}</span>
+                    <span class="hero-type">${item.type === 'webseries' ? 'Series' : 'Movie'}</span>
+                </div>
+                <div class="hero-buttons">
+                    <button class="btn-play" onclick="playHeroContent()">
+                        <i class="fas fa-play"></i> Play
+                    </button>
+                    <button class="btn-info" onclick="openHeroDetails()">
+                        <i class="fas fa-info-circle"></i> Info
+                    </button>
+                </div>
+            `;
+            window.currentHeroItem = item;
+        }
+
+        function playHeroContent() {
+            if (window.currentHeroItem) {
+                if (window.currentHeroItem.type === 'webseries') {
+                    openEpisodeModal(window.currentHeroItem);
+                } else {
+                    playVideo(window.currentHeroItem.movieLink, window.currentHeroItem.title, 'Movie');
+                }
+            }
+        }
+
+        function openHeroDetails() {
+            if (window.currentHeroItem) {
+                openDetails(window.currentHeroItem, window.currentHeroItem.type);
+            }
+        }
+
+        function renderContentSections(filterCategory = 'all') {
+            const container = document.getElementById('contentSections');
+            container.innerHTML = '';
+
+            let filteredSeries = filterCategory === 'all' ? allWebseries : allWebseries.filter(s => s.category === filterCategory);
+            if (filteredSeries.length > 0) {
+                container.innerHTML += createSection('Trending Web Series', filteredSeries.slice(0, 10), 'webseries');
+            }
+
+            let filteredMovies = filterCategory === 'all' ? allMovies : allMovies.filter(m => m.category === filterCategory);
+            if (filteredMovies.length > 0) {
+                container.innerHTML += createSection('Popular Movies', filteredMovies.slice(0, 10), 'movie');
+            }
+
+            allCategories.forEach(cat => {
+                if (filterCategory !== 'all' && filterCategory !== cat) return;
+                const catSeries = allWebseries.filter(s => s.category === cat);
+                const catMovies = allMovies.filter(m => m.category === cat);
+                const catContent = [...catSeries, ...catMovies];
+                if (catContent.length > 0) {
+                    container.innerHTML += createSection(cat, catContent.slice(0, 10));
+                }
+            });
+
+            if (container.innerHTML === '') {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-film"></i>
+                        <h3>No Content Available</h3>
+                        <p>Add movies and series from Admin Panel</p>
+                    </div>
+                `;
+            }
+        }
+
+        function createSection(title, items, type = null) {
+            return `
+                <div class="category-section">
+                    <div class="category-header">
+                        <h3 class="category-title">${title}</h3>
+                        ${type ? `<span class="view-all" onclick="viewAll('${type}')">View All <i class="fas fa-chevron-right"></i></span>` : ''}
+                    </div>
+                    <div class="poster-scroll">
+                        ${items.map(item => createPosterCard(item)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function createPosterCard(item) {
+            const type = item.type || (item.seasons ? 'webseries' : 'movie');
+            return `
+                <div class="poster-card" onclick="openDetails(getContentById('${item.id}'), '${type}')">
+                    <img src="${item.poster}" alt="${item.title}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x450/141414/E50914?text=No+Image'">
+                    <div class="poster-overlay"></div>
+                    <span class="poster-year">${item.year || 'N/A'}</span>
+                    <div class="poster-info">
+                        <p class="poster-title">${item.title}</p>
+                        <p class="poster-rating"><i class="fas fa-star"></i> ${item.rating || 'N/A'}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getContentById(id) {
+            return allWebseries.find(w => w.id === id) || allMovies.find(m => m.id === id);
+        }
+
+        function renderAllWebseries() {
+            const grid = document.getElementById('allWebseriesGrid');
+            if (allWebseries.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-film"></i><h3>No Web Series</h3><p>Check back later</p></div>';
+                return;
+            }
+            grid.innerHTML = allWebseries.map(item => createPosterCard(item)).join('');
+        }
+
+        function renderAllMovies() {
+            const grid = document.getElementById('allMoviesGrid');
+            if (allMovies.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><i class="fas fa-video"></i><h3>No Movies</h3><p>Check back later</p></div>';
+                return;
+            }
+            grid.innerHTML = allMovies.map(item => createPosterCard(item)).join('');
+        }
+
+        function viewAll(type) {
+            navigateTo(type === 'webseries' ? 'webseries' : 'movies');
+        }
+
+        // ==================== NAVIGATION ====================
+        
+        function navigateTo(page) {
+            isNavigating = true;
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.page === page);
+            });
+
+            document.getElementById('webseriesPage').classList.remove('active');
+            document.getElementById('moviesPage').classList.remove('active');
+            document.getElementById('profilePage').classList.remove('active');
+            document.getElementById('searchPage').classList.remove('active');
+            document.getElementById('detailsPage').classList.remove('active');
+            document.getElementById('mainContent').style.display = 'block';
+            
+            if (page === 'webseries') {
+                document.getElementById('webseriesPage').classList.add('active');
+                pushToStack('webseries');
+            } else if (page === 'movies') {
+                document.getElementById('moviesPage').classList.add('active');
+                pushToStack('movies');
+            } else if (page === 'profile') {
+                document.getElementById('profilePage').classList.add('active');
+                pushToStack('profile');
+            } else {
+                navigationStack = ['home'];
+            }
+
+            window.scrollTo(0, 0);
+            setTimeout(() => { isNavigating = false; }, 100);
+        }
+
+        function openProfile() { navigateTo('profile'); }
+        function closeProfile() {
+            document.getElementById('profilePage').classList.remove('active');
+            popFromStack();
+            updateNavActive('home');
+        }
+
+        function closeContentPage() {
+            document.getElementById('webseriesPage').classList.remove('active');
+            document.getElementById('moviesPage').classList.remove('active');
+            popFromStack();
+            updateNavActive('home');
+        }
+
+        function updateNavActive(page) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.page === page);
+            });
+        }
+
+        function openSearchPage() {
+            document.getElementById('searchPage').classList.add('active');
+            document.getElementById('searchPageInput').focus();
+            pushToStack('search');
+        }
+
+        function closeSearchPage() {
+            document.getElementById('searchPage').classList.remove('active');
+            document.getElementById('searchPageInput').value = '';
+            document.getElementById('searchResults').innerHTML = `
+                <div class="empty-state" style="grid-column:1/-1;">
+                    <i class="fas fa-search"></i>
+                    <h3>Search Content</h3>
+                    <p>Find your favorite movies and series</p>
+                </div>
+            `;
+            popFromStack();
+        }
+
+        function performSearch(query) {
+            const resultsContainer = document.getElementById('searchResults');
+            
+            if (!query.trim()) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1;">
+                        <i class="fas fa-search"></i>
+                        <h3>Search Content</h3>
+                        <p>Find your favorite movies and series</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const q = query.toLowerCase();
+            const results = [
+                ...allWebseries.filter(w => w.title.toLowerCase().includes(q)),
+                ...allMovies.filter(m => m.title.toLowerCase().includes(q))
+            ];
+
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1;">
+                        <i class="fas fa-search"></i>
+                        <h3>No Results Found</h3>
+                        <p>Try a different search term</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = results.map(item => createPosterCard(item)).join('');
+        }
+
+        // ==================== DETAILS PAGE ====================
+        
+        function openDetails(item, type) {
+            if (!item) return;
+            
+            currentContent = item;
+            currentContentType = type;
+            
+            document.getElementById('detailsHeaderImg').src = item.backdrop || 'https://via.placeholder.com/1920x1080/141414/E50914?text=StreamFlix';
+            
+            const headerContent = document.getElementById('detailsHeaderContent');
+            headerContent.innerHTML = `
+                ${item.logo ? `<img src="${item.logo}" class="details-header-logo" alt="${item.title}" onerror="this.style.display='none';">` : ''}
+                <h1 class="details-header-title" style="${item.logo ? 'display:none;' : ''}">${item.title}</h1>
+                <div class="details-header-meta">
+                    <span class="rating-badge"><i class="fas fa-star"></i> ${item.rating || 'N/A'}</span>
+                    <span>${item.year || 'N/A'}</span>
+                    <span>${item.language || 'N/A'}</span>
+                    <span class="hero-type">${type === 'webseries' ? 'Series' : 'Movie'}</span>
+                </div>
+            `;
+            
+            const content = document.getElementById('detailsContent');
+            
+            if (type === 'webseries') {
+                content.innerHTML = createWebSeriesDetails(item);
+            } else {
+                content.innerHTML = createMovieDetails(item);
+            }
+
+            document.getElementById('detailsPage').classList.add('active');
+            document.getElementById('detailsPage').scrollTop = 0;
+            
+            pushToStack('details');
+            loadComments(item.id);
+            loadSimilarContent(item);
+        }
+
+        function createWebSeriesDetails(item) {
+            return `
+                <div class="details-buttons">
+                    <button class="btn-primary" onclick="openEpisodeModal(currentContent)">
+                        <i class="fas fa-list"></i> Seasons
+                    </button>
+                    ${item.trailer ? `
+                        <button class="btn-secondary" onclick="playYouTube('${item.trailer}', '${escapeQuotes(item.title)}', 'Trailer')">
+                            <i class="fas fa-film"></i> Trailer
+                        </button>
+                    ` : ''}
+                </div>
+                
+                <div class="storyline-box">
+                    <h3 class="storyline-title"><i class="fas fa-book-open"></i> Storyline</h3>
+                    <p class="storyline-text">${item.storyline || 'No storyline available.'}</p>
+                </div>
+                
+                ${item.cast && item.cast.length > 0 ? `
+                    <div class="cast-section">
+                        <h3 class="section-title">Top Billed Cast</h3>
+                        <div class="cast-scroll">
+                            ${item.cast.map(c => `
+                                <div class="cast-card" onclick="showCastModal('${c.photo || ''}', '${escapeQuotes(c.name || '')}', '${escapeQuotes(c.character || '')}')">
+                                    <img src="${c.photo || 'https://via.placeholder.com/70x70/141414/666?text=N'}" class="cast-photo" alt="${c.name}" onerror="this.src='https://via.placeholder.com/70x70/141414/666?text=N'">
+                                    <p class="cast-name">${c.name || 'Unknown'}</p>
+                                    <p class="cast-character">${c.character || ''}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <div class="similar-section" id="similarSection">
+                    <h3 class="section-title">More Like This</h3>
+                    <div class="similar-scroll" id="similarContent">
+                        <div class="skeleton" style="width:120px;height:180px;flex-shrink:0;"></div>
+                        <div class="skeleton" style="width:120px;height:180px;flex-shrink:0;"></div>
+                    </div>
+                </div>
+                
+                <div class="comments-section">
+                    <h3 class="section-title"><i class="fas fa-comments" style="color:var(--deep-red);"></i> Comments</h3>
+                    <div class="comment-input-container">
+                        <input type="text" class="comment-input" placeholder="Write a comment..." id="commentInput" onkeypress="if(event.key==='Enter')submitComment()">
+                        <button class="comment-submit" onclick="submitComment()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                    <div class="comments-list" id="commentsList">
+                        <p style="color:var(--text-muted);text-align:center;padding:20px;">Loading...</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createMovieDetails(item) {
+            return `
+                <div class="details-buttons">
+                    <button class="btn-primary" onclick="playVideo('${item.movieLink || ''}', '${escapeQuotes(item.title)}', 'Movie')">
+                        <i class="fas fa-play"></i> Play
+                    </button>
+                    ${item.downloadLink ? `
+                        <button class="btn-secondary" onclick="downloadContent('${item.downloadLink}')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    ` : ''}
+                </div>
+                
+                ${item.trailer ? `
+                    <button class="btn-secondary" style="width:100%;margin-bottom:20px;" onclick="playYouTube('${item.trailer}', '${escapeQuotes(item.title)}', 'Trailer')">
+                        <i class="fas fa-film"></i> Watch Trailer
+                    </button>
+                ` : ''}
+                
+                <div class="storyline-box">
+                    <h3 class="storyline-title"><i class="fas fa-book-open"></i> Storyline</h3>
+                    <p class="storyline-text">${item.storyline || 'No storyline available.'}</p>
+                </div>
+                
+                ${item.cast && item.cast.length > 0 ? `
+                    <div class="cast-section">
+                        <h3 class="section-title">Top Billed Cast</h3>
+                        <div class="cast-scroll">
+                            ${item.cast.map(c => `
+                                <div class="cast-card" onclick="showCastModal('${c.photo || ''}', '${escapeQuotes(c.name || '')}', '${escapeQuotes(c.character || '')}')">
+                                    <img src="${c.photo || 'https://via.placeholder.com/70x70/141414/666?text=N'}" class="cast-photo" alt="${c.name}" onerror="this.src='https://via.placeholder.com/70x70/141414/666?text=N'">
+                                    <p class="cast-name">${c.name || 'Unknown'}</p>
+                                    <p class="cast-character">${c.character || ''}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                <div class="similar-section" id="similarSection">
+                    <h3 class="section-title">More Like This</h3>
+                    <div class="similar-scroll" id="similarContent">
+                        <div class="skeleton" style="width:120px;height:180px;flex-shrink:0;"></div>
+                        <div class="skeleton" style="width:120px;height:180px;flex-shrink:0;"></div>
+                    </div>
+                </div>
+                
+                <div class="comments-section">
+                    <h3 class="section-title"><i class="fas fa-comments" style="color:var(--deep-red);"></i> Comments</h3>
+                    <div class="comment-input-container">
+                        <input type="text" class="comment-input" placeholder="Write a comment..." id="commentInput" onkeypress="if(event.key==='Enter')submitComment()">
+                        <button class="comment-submit" onclick="submitComment()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                    <div class="comments-list" id="commentsList">
+                        <p style="color:var(--text-muted);text-align:center;padding:20px;">Loading...</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeQuotes(str) {
+            return (str || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        function closeDetails() {
+            document.getElementById('detailsPage').classList.remove('active');
+            currentContent = null;
+            currentContentType = null;
+            popFromStack();
+        }
+
+        // ==================== EPISODE MODAL ====================
+        
+        function openEpisodeModal(item) {
+            if (!item || !item.seasons || item.seasons.length === 0) {
+                showToast('No episodes available', 'error');
+                return;
+            }
+
+            window.currentModalContent = item;
+            document.getElementById('episodeModalTitle').textContent = item.title;
+            
+            const content = document.getElementById('episodeModalContent');
+            content.innerHTML = `
+                <div class="season-tabs">
+                    ${item.seasons.map((s, i) => `
+                        <div class="season-tab ${i === 0 ? 'active' : ''}" onclick="switchModalSeason(${i})">${s.name || 'Season ' + (i + 1)}</div>
+                    `).join('')}
+                </div>
+                ${item.seasons.map((season, sIndex) => `
+                    <div class="episodes-grid modal-season-episodes ${sIndex === 0 ? '' : 'hidden'}" id="modalSeasonEpisodes${sIndex}">
+                        ${(season.episodes || []).map((ep, eIndex) => `
+                            <div class="episode-btn" onclick="playModalEpisode(${sIndex}, ${eIndex})">
+                                <span class="ep-num">${ep.episodeNumber || eIndex + 1}</span>
+                                <span class="ep-label">Episode</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('')}
+            `;
+
+            document.getElementById('episodeModal').classList.add('active');
+            pushToStack('episodeModal');
+        }
+
+        function switchModalSeason(index) {
+            document.querySelectorAll('#episodeModalContent .season-tab').forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.modal-season-episodes').forEach((list, i) => {
+                list.classList.toggle('hidden', i !== index);
+            });
+        }
+
+        function playModalEpisode(seasonIndex, episodeIndex) {
+            if (!window.currentModalContent || !window.currentModalContent.seasons) return;
+            
+            const season = window.currentModalContent.seasons[seasonIndex];
+            const episode = season?.episodes?.[episodeIndex];
+            
+            if (episode && episode.link) {
+                closeEpisodeModal();
+                const title = window.currentModalContent.title;
+                const subtitle = `${season.name || 'Season ' + (seasonIndex + 1)} - Episode ${episode.episodeNumber || episodeIndex + 1}`;
+                playVideoWithEpisodes(episode.link, title, subtitle, window.currentModalContent, seasonIndex, episodeIndex);
+            } else {
+                showToast('Episode link not available', 'error');
+            }
+        }
+
+        function closeEpisodeModal() {
+            document.getElementById('episodeModal').classList.remove('active');
+            popFromStack();
+        }
+
+        // ==================== CAST MODAL ====================
+        
+        function showCastModal(photo, name, character) {
+            document.getElementById('castModalPhoto').src = photo || 'https://via.placeholder.com/140x140/141414/666?text=N';
+            document.getElementById('castModalName').textContent = name || 'Unknown';
+            document.getElementById('castModalCharacter').textContent = character ? `as ${character}` : '';
+            document.getElementById('castModal').classList.add('active');
+            pushToStack('castModal');
+        }
+
+        function closeCastModal() {
+            document.getElementById('castModal').classList.remove('active');
+            popFromStack();
+        }
+
+        // ==================== VIDEO PLAYER ====================
+        
+        function playVideo(url, title = '', subtitle = '') {
+            if (!url) {
+                showToast('No video link available', 'error');
+                return;
+            }
+
+            const container = document.getElementById('playerContainer');
+            const playerEpisodes = document.getElementById('playerEpisodes');
+            document.getElementById('playerTitle').textContent = title;
+            document.getElementById('playerSubtitle').textContent = subtitle;
+            playerEpisodes.classList.add('hidden');
+            
+            container.innerHTML = `
+                <div class="video-player-container" id="videoPlayerContainer">
+                    <video id="mainVideo" playsinline>
+                        <source src="${url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-loading" id="videoLoading">
+                        <div class="loader"></div>
+                    </div>
+                    <div class="video-controls">
+                        <div class="progress-bar" id="progressBar" onclick="seekVideo(event)">
+                            <div class="progress-bar-fill" id="progressFill"></div>
+                        </div>
+                        <div class="control-buttons">
+                            <div class="control-left">
+                                <button class="control-btn" onclick="togglePlay()">
+                                    <i class="fas fa-play" id="playPauseIcon"></i>
+                                </button>
+                                <button class="control-btn" onclick="skipBack()">
+                                    <i class="fas fa-backward"></i>
+                                </button>
+                                <button class="control-btn" onclick="skipForward()">
+                                    <i class="fas fa-forward"></i>
+                                </button>
+                                <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                            </div>
+                            <div class="control-right">
+                                <button class="control-btn" onclick="toggleMute()">
+                                    <i class="fas fa-volume-up" id="volumeIcon"></i>
+                                </button>
+                                <button class="control-btn" onclick="toggleFullscreen()">
+                                    <i class="fas fa-expand" id="fullscreenIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('floatingPlayer').classList.add('active');
+            pushToStack('player');
+            
+            initVideoPlayer();
+        }
+
+        function playVideoWithEpisodes(url, title, subtitle, series, currentSeasonIndex, currentEpisodeIndex) {
+            if (!url) {
+                showToast('No video link available', 'error');
+                return;
+            }
+
+            const container = document.getElementById('playerContainer');
+            const playerEpisodes = document.getElementById('playerEpisodes');
+            document.getElementById('playerTitle').textContent = title;
+            document.getElementById('playerSubtitle').textContent = subtitle;
+            
+            container.innerHTML = `
+                <div class="video-player-container" id="videoPlayerContainer">
+                    <video id="mainVideo" playsinline>
+                        <source src="${url}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="video-loading" id="videoLoading">
+                        <div class="loader"></div>
+                    </div>
+                    <div class="video-controls">
+                        <div class="progress-bar" id="progressBar" onclick="seekVideo(event)">
+                            <div class="progress-bar-fill" id="progressFill"></div>
+                        </div>
+                        <div class="control-buttons">
+                            <div class="control-left">
+                                <button class="control-btn" onclick="togglePlay()">
+                                    <i class="fas fa-play" id="playPauseIcon"></i>
+                                </button>
+                                <button class="control-btn" onclick="skipBack()">
+                                    <i class="fas fa-backward"></i>
+                                </button>
+                                <button class="control-btn" onclick="skipForward()">
+                                    <i class="fas fa-forward"></i>
+                                </button>
+                                <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+                            </div>
+                            <div class="control-right">
+                                <button class="control-btn" onclick="toggleMute()">
+                                    <i class="fas fa-volume-up" id="volumeIcon"></i>
+                                </button>
+                                <button class="control-btn" onclick="toggleFullscreen()">
+                                    <i class="fas fa-expand" id="fullscreenIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Show episodes list
+            if (series && series.seasons) {
+                window.playerSeries = series;
+                window.playerSeasonIndex = currentSeasonIndex;
+                playerEpisodes.classList.remove('hidden');
+                
+                const season = series.seasons[currentSeasonIndex];
+                playerEpisodes.innerHTML = (season?.episodes || []).map((ep, i) => `
+                    <div class="player-episode-item ${i === currentEpisodeIndex ? 'active' : ''}" 
+                         onclick="switchPlayerEpisode(${currentSeasonIndex}, ${i})">
+                        <i class="fas fa-play-circle"></i>
+                        <span>Episode ${ep.episodeNumber || i + 1}</span>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('floatingPlayer').classList.add('active');
+            pushToStack('player');
+            
+            initVideoPlayer();
+        }
+
+        function initVideoPlayer() {
+            const video = document.getElementById('mainVideo');
+            const loading = document.getElementById('videoLoading');
+            const playPauseIcon = document.getElementById('playPauseIcon');
+            const progressFill = document.getElementById('progressFill');
+            const timeDisplay = document.getElementById('timeDisplay');
+            const container = document.getElementById('videoPlayerContainer');
+            
+            if (!video) return;
+
+            video.addEventListener('loadstart', () => loading.classList.remove('hidden'));
+            video.addEventListener('canplay', () => {
+                loading.classList.add('hidden');
+                video.play();
+            });
+            video.addEventListener('waiting', () => loading.classList.remove('hidden'));
+            video.addEventListener('playing', () => loading.classList.add('hidden'));
+            
+            video.addEventListener('play', () => {
+                playPauseIcon.classList.remove('fa-play');
+                playPauseIcon.classList.add('fa-pause');
+            });
+            
+            video.addEventListener('pause', () => {
+                playPauseIcon.classList.remove('fa-pause');
+                playPauseIcon.classList.add('fa-play');
+            });
+            
+            video.addEventListener('timeupdate', () => {
+                const progress = (video.currentTime / video.duration) * 100;
+                progressFill.style.width = progress + '%';
+                timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+            });
+            
+            video.addEventListener('error', () => {
+                loading.classList.add('hidden');
+                showToast('Error loading video', 'error');
+            });
+            
+            let controlsTimeout;
+            container.addEventListener('touchstart', () => {
+                container.classList.add('show-controls');
+                clearTimeout(controlsTimeout);
+                controlsTimeout = setTimeout(() => {
+                    if (!video.paused) container.classList.remove('show-controls');
+                }, 3000);
+            });
+        }
+
+        function togglePlay() {
+            const video = document.getElementById('mainVideo');
+            if (video) {
+                if (video.paused) video.play();
+                else video.pause();
+            }
+        }
+
+        function skipBack() {
+            const video = document.getElementById('mainVideo');
+            if (video) video.currentTime = Math.max(0, video.currentTime - 10);
+        }
+
+        function skipForward() {
+            const video = document.getElementById('mainVideo');
+            if (video) video.currentTime = Math.min(video.duration, video.currentTime + 10);
+        }
+
+        function toggleMute() {
+            const video = document.getElementById('mainVideo');
+            const icon = document.getElementById('volumeIcon');
+            if (video) {
+                video.muted = !video.muted;
+                icon.classList.toggle('fa-volume-up', !video.muted);
+                icon.classList.toggle('fa-volume-mute', video.muted);
+            }
+        }
+
+        function toggleFullscreen() {
+            const container = document.getElementById('videoPlayerContainer');
+            if (!document.fullscreenElement) {
+                container.requestFullscreen?.() || container.webkitRequestFullscreen?.();
+            } else {
+                document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+            }
+        }
+
+        function seekVideo(event) {
+            const video = document.getElementById('mainVideo');
+            const bar = document.getElementById('progressBar');
+            if (video && bar) {
+                const rect = bar.getBoundingClientRect();
+                const pos = (event.clientX - rect.left) / rect.width;
+                video.currentTime = pos * video.duration;
+            }
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function switchPlayerEpisode(seasonIndex, episodeIndex) {
+            if (!window.playerSeries) return;
+            
+            const season = window.playerSeries.seasons[seasonIndex];
+            const episode = season?.episodes?.[episodeIndex];
+            
+            if (episode && episode.link) {
+                const subtitle = `${season.name || 'Season ' + (seasonIndex + 1)} - Episode ${episode.episodeNumber || episodeIndex + 1}`;
+                document.getElementById('playerSubtitle').textContent = subtitle;
+                
+                const video = document.getElementById('mainVideo');
+                if (video) {
+                    video.src = episode.link;
+                    video.load();
+                }
+                
+                document.querySelectorAll('.player-episode-item').forEach((item, i) => {
+                    item.classList.toggle('active', i === episodeIndex);
+                });
+            } else {
+                showToast('Episode link not available', 'error');
+            }
+        }
+
+        // YouTube Player (for trailers only)
+        function playYouTube(url, title = '', subtitle = '') {
+            if (!url) {
+                showToast('No trailer available', 'error');
+                return;
+            }
+
+            const container = document.getElementById('playerContainer');
+            const playerEpisodes = document.getElementById('playerEpisodes');
+            document.getElementById('playerTitle').textContent = title;
+            document.getElementById('playerSubtitle').textContent = subtitle;
+            playerEpisodes.classList.add('hidden');
+            
+            const videoId = extractYouTubeId(url);
+            container.innerHTML = `
+                <iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1" 
+                    allowfullscreen allow="autoplay; encrypted-media; fullscreen"></iframe>
+            `;
+
+            document.getElementById('floatingPlayer').classList.add('active');
+            pushToStack('player');
+        }
+
+        function extractYouTubeId(url) {
+            const match = url.match(/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+            return match ? match[1] : '';
+        }
+
+        function closePlayer() {
+            document.getElementById('playerContainer').innerHTML = '';
+            document.getElementById('playerEpisodes').innerHTML = '';
+            document.getElementById('playerEpisodes').classList.add('hidden');
+            document.getElementById('floatingPlayer').classList.remove('active');
+            window.playerSeries = null;
+            popFromStack();
+        }
+
+        function downloadContent(url) {
+            if (!url) {
+                showToast('Download link not available', 'error');
+                return;
+            }
+            window.open(url, '_blank');
+            showToast('Download started', 'success');
+        }
+
+        function loadSimilarContent(item) {
+            const container = document.getElementById('similarContent');
+            if (!container) return;
+
+            let similar = [];
+            if (item.type === 'webseries' || item.seasons) {
+                similar = allWebseries.filter(w => w.id !== item.id && w.category === item.category).slice(0, 10);
+                if (similar.length < 5) {
+                    similar = [...similar, ...allWebseries.filter(w => w.id !== item.id && !similar.find(s => s.id === w.id)).slice(0, 5 - similar.length)];
+                }
+            } else {
+                similar = allMovies.filter(m => m.id !== item.id && m.category === item.category).slice(0, 10);
+                if (similar.length < 5) {
+                    similar = [...similar, ...allMovies.filter(m => m.id !== item.id && !similar.find(s => s.id === m.id)).slice(0, 5 - similar.length)];
+                }
+            }
+
+            if (similar.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-muted);font-size:12px;">No similar content</p>';
+                return;
+            }
+
+            container.innerHTML = similar.map(s => `
+                <div class="similar-card" onclick="openDetails(getContentById('${s.id}'), '${s.type || 'movie'}')">
+                    <img src="${s.poster}" class="similar-poster" alt="${s.title}" onerror="this.src='https://via.placeholder.com/120x180/141414/E50914?text=N'">
+                    <p class="similar-title">${s.title}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==================== COMMENTS ====================
+        
+        function loadComments(contentId) {
+            db.ref(`comments/${contentId}`).orderByChild('timestamp').on('value', (snapshot) => {
+                const comments = snapshot.val() || {};
+                const container = document.getElementById('commentsList');
+                if (!container) return;
+
+                const commentArray = Object.entries(comments).map(([id, c]) => ({ id, ...c }));
+                commentArray.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+                if (commentArray.length === 0) {
+                    container.innerHTML = '<p style="color:var(--text-muted);text-align:center;padding:20px;">No comments yet. Be the first!</p>';
+                    return;
+                }
+
+                container.innerHTML = commentArray.map(c => `
+                    <div class="comment-item">
+                        <div class="comment-avatar">${(c.userName || 'G')[0].toUpperCase()}</div>
+                        <div class="comment-content">
+                            <p class="comment-user">${c.userName || 'Guest'}</p>
+                            <p class="comment-text">${escapeHtml(c.text)}</p>
+                            <p class="comment-time">${formatCommentTime(c.timestamp)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function submitComment() {
+            if (!currentContent || !currentUser) {
+                showToast('Please login to comment', 'error');
+                return;
+            }
+            
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            
+            if (!text) {
+                showToast('Please enter a comment', 'error');
+                return;
+            }
+
+            if (text.length > 500) {
+                showToast('Comment too long (max 500 chars)', 'error');
+                return;
+            }
+
+            db.ref(`comments/${currentContent.id}`).orderByChild('userId').equalTo(currentUser.id).once('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    const existingId = Object.keys(snapshot.val())[0];
+                    db.ref(`comments/${currentContent.id}/${existingId}`).update({
+                        text,
+                        timestamp: Date.now()
+                    });
+                    showToast('Comment updated!', 'success');
+                } else {
+                    db.ref(`comments/${currentContent.id}`).push({
+                        userId: currentUser.id,
+                        userName: currentUser.name,
+                        text,
+                        timestamp: Date.now()
+                    });
+                    showToast('Comment added!', 'success');
+                }
+                input.value = '';
+            });
+        }
+
+        function formatCommentTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)} min ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)} hours ago`;
+            if (diff < 604800000) return `${Math.floor(diff / 86400000)} days ago`;
+            return date.toLocaleDateString();
+        }
+
+        // ==================== TOAST ====================
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Escape key handler
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') handleBackPress();
+        });
+    </script>
+</body>
+</html>
